@@ -107,7 +107,7 @@ const PROJECTS = [
     features: ["HTML5", "CSS3", "JavaScript", "GSAP", "Interaction", "GDWEB"],
     process: [
       { t: "반응형 웹 구축", d: "HTML5, CSS3, JavaScript를 활용하여 다양한 디바이스 환경에 대응하는 반응형 웹사이트 구축" },
-      { t: "UI · 인터랙션", d: "시각적 완성도 높은 UI와 GASP를 활용한 부드러운 인터랙션 구현을 통해 지디웹(GDWEB) 디자인 어워드 수상 달성" },
+      { t: "UI · 인터랙션", d: "시각적 완성도 높은 UI와 GSAP를 활용한 부드러운 인터랙션 구현을 통해 지디웹(GDWEB) 디자인 어워드 수상 달성" },
     ],
   },
   {
