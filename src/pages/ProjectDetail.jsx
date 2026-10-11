@@ -22,9 +22,12 @@ const HALF_GAP = "pt-[clamp(40px,4.25vw,76px)]";
  * 핑크 클로버 3개 + 옅어지는 선. 기본은 클로버가 왼쪽(선은 오른쪽으로 옅어짐),
  * reverse 면 선이 먼저 나오고 클로버가 오른쪽 끝에 온다.
  */
-function Divider({ reverse = false }) {
+function Divider({ reverse = false, className = "" }) {
   return (
-    <div aria-hidden="true" className={`flex items-center gap-3 ${reverse ? "flex-row-reverse" : ""} ${HALF_GAP}`}>
+    <div
+      aria-hidden="true"
+      className={`flex items-center gap-3 ${reverse ? "flex-row-reverse" : ""} ${HALF_GAP} ${className}`}
+    >
       <span className="flex shrink-0 items-center gap-1.5">
         {[0, 1, 2].map((i) => (
           <CloverIcon key={i} className="h-3.5 w-3.5 text-point" />
@@ -249,33 +252,31 @@ function ProjectDetail() {
           {p.period && <MetaItem k="Period" value={p.period} />}
           <MetaItem k="Platform" value={p.platform} />
           <MetaItem k="Contribution">
-            {/* 모바일에선 막대가 아래 구분선과 겹쳐 보이지 않게 퍼센트 옆에 붙인다 */}
-            <span className="flex flex-col gap-3.5 max-[699px]:flex-row max-[699px]:items-center max-[699px]:gap-4">
-              <span className={`${META_VALUE} shrink-0`}>
-                {p.contrib}
-                <span className="text-point">%</span>
-              </span>
-              <span className="block h-0.5 overflow-hidden rounded-sm bg-dim/25 max-[699px]:flex-1">
-                <span className="block h-full rounded-sm bg-point" style={{ width: `${p.contrib}%` }} />
-              </span>
+            <span className={META_VALUE}>
+              {p.contrib}
+              <span className="text-point">%</span>
+            </span>
+            <span className="block h-0.5 overflow-hidden rounded-sm bg-dim/25">
+              <span className="block h-full rounded-sm bg-point" style={{ width: `${p.contrib}%` }} />
             </span>
           </MetaItem>
         </dl>
 
-        <Divider />
+        {/* 모바일에선 기여도 막대와 겹쳐 선이 두 줄로 보여 숨긴다 */}
+        <Divider className="max-[699px]:hidden" />
 
         {/* Screens: 프로젝트별 화면 (기본은 모바일 + 웹, 앱은 앱 화면 여러 장) */}
-        <section className={HALF_GAP}>
+        <section className={`${HALF_GAP} max-[699px]:pt-20`}>
           <div className="mb-[clamp(24px,3vw,48px)] flex items-start justify-between gap-6">
             <div className="flex flex-col gap-4">
-              <span className={LABEL}>(Screens)</span>
+              <span className={LABEL}>(Real view)</span>
               <h2 className={SECTION_TITLE}>
                 Screens<span className="text-point">.</span>
               </h2>
             </div>
             <div ref={slotScreens} className="aspect-square w-[clamp(96px,10vw,180px)] shrink-0" />
           </div>
-          {/* 앱(screensLayout: "app"): 같은 크기 화면을 격자로, 모바일은 hideOnMobile 인 장을 빼고 세로로
+          {/* 앱(screensLayout: "app"): 같은 크기 화면을 격자로, 모바일은 세로로
               그 외: 700px 이상에선 칸 폭을 이미지 비율(ratio)대로 나눠 높이가 같고 잘리지 않게 */}
           <div
             className={`gap-[clamp(12px,1.2vw,20px)] ${
@@ -288,7 +289,7 @@ function ProjectDetail() {
                 style={{ "--r": sc.ratio }}
                 className={`group relative m-0 aspect-[var(--r)] min-w-0 ${MEDIA} ${
                   appLayout ? "" : "min-[700px]:flex-[var(--r)_1_0%]"
-                } ${sc.hideOnMobile ? "max-[699px]:hidden" : ""}`}
+                }`}
               >
                 <img
                   src={sc.src}

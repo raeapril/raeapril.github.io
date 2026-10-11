@@ -8,7 +8,6 @@ import clabImg from "../assets/clab.jpg";
 import mojImg from "../assets/moj.jpg";
 import etechhiveImg from "../assets/etechhive.jpg";
 
-
 // 데스크톱 호버 시 3D 유리 클로버 안에 들어가는 1:1 썸네일
 import rzImgSq from "../assets/rz_sq.jpg";
 import bankitImgSq from "../assets/bankit_sq.jpg";
@@ -50,7 +49,7 @@ const PROJECTS = [
     screensLayout: "app",
     screens: [
       { src: rzDetail01, label: "Mobile", ratio: 665 / 1302 },
-      { src: rzDetail02, label: "Mobile", ratio: 665 / 1302, hideOnMobile: true },
+      { src: rzDetail02, label: "Mobile", ratio: 665 / 1302 },
       { src: rzDetail03, label: "Mobile", ratio: 665 / 1302 },
     ],
     link: "https://play.google.com/store/apps/details?id=com.lgchem.rz",
