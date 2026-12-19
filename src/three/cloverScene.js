@@ -360,8 +360,9 @@ export function createCloverScene(host, { autoRotate = true, thumbs = [] } = {})
    * @param intro  인트로 로더가 끝난 뒤 0→1 로 차오르는 진행도
    * @param preview Work 목록에서 호버 중인 프로젝트 번호 (-1 = 없음)
    * @param contactY Contact 타이포가 화면 정중앙에 오는 스크롤 위치
+   * @param appear 클로버 등장 진행도 0(숨김)→1
    */
-  function render(time, y, mouse, anchors, intro, preview = -1, contactY = Infinity) {
+  function render(time, y, mouse, anchors, intro, preview = -1, contactY = Infinity, appear = 1) {
     if (!S.vw) return;
 
     // 배경 타이포는 인트로 동안 화면 아래에서 올라오고, 이후 페이지와 함께 위로 스크롤된다
@@ -393,7 +394,8 @@ export function createCloverScene(host, { autoRotate = true, thumbs = [] } = {})
     pivot.position.y += (goY - pivot.position.y) * follow;
     // 로딩 중에는 작게 빙글빙글 돌다가 인트로가 끝나면 제 크기로 커진다
     const size = lerp(ts, 0.62 * S.sizeFit, k);
-    pivot.scale.setScalar(Math.max(0.001, size * lerp(0.42, 1, intro)));
+    pivot.scale.setScalar(Math.max(0.001, size * lerp(0.42, 1, intro) * appear));
+    pivot.visible = appear > 0;
 
     const spin = autoRotate ? Math.sin(time * 0.45) * 0.55 : 0;
     const rx = 0.18 + mouse.y * 0.3 + Math.sin(time * 0.6) * 0.08;
@@ -449,6 +451,19 @@ export function createCloverScene(host, { autoRotate = true, thumbs = [] } = {})
     renderer.render(scene, cam);
   }
 
+  /**
+   * 첫 render() 에서 유리 셰이더를 동기로 컴파일하면 메인 스레드가 1초 가까이 멈춘다.
+   * 미리 비동기로 컴파일해 두고(지원 브라우저에선 병렬 컴파일), 숨겨 둔 썸네일 판도 함께 컴파일한다.
+   */
+  async function warmup() {
+    thumb.visible = true;
+    try {
+      await renderer.compileAsync(scene, cam);
+    } finally {
+      thumb.visible = false;
+    }
+  }
+
   function dispose() {
     scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
@@ -466,5 +481,5 @@ export function createCloverScene(host, { autoRotate = true, thumbs = [] } = {})
     renderer.domElement.remove();
   }
 
-  return { resize, render, dispose };
+  return { resize, render, warmup, dispose };
 }

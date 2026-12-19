@@ -28,14 +28,17 @@ function getContactY() {
  * 화면 전체에 고정되는 WebGL 배경. three.js 는 별도 청크로 늦게 불러오고,
  * 첫 프레임을 그리면 onReady 로 알려 HTML 대체 헤드라인을 숨기게 한다.
  * introStart: 인트로 로더가 끝난 시각(performance.now 기준). 그 전까지 클로버는 작게 회전만 한다.
+ * cloverStart: 클로버가 나타나기 시작할 시각. null 이면 숨겨 두고, 생략하면 처음부터 보인다.
  */
-function Scene({ onReady, introStart = null, autoRotate = true }) {
+function Scene({ onReady, introStart = null, cloverStart, autoRotate = true }) {
   const hostRef = useRef(null);
   const onReadyRef = useRef(onReady);
   const introRef = useRef(introStart);
+  const cloverRef = useRef(cloverStart);
   useEffect(() => {
     onReadyRef.current = onReady;
     introRef.current = introStart;
+    cloverRef.current = cloverStart;
   });
 
   useEffect(() => {
@@ -43,6 +46,7 @@ function Scene({ onReady, introStart = null, autoRotate = true }) {
     let raf = 0;
     let scene = null;
     let ready = false;
+    let firstFrame = 0;
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     const t0 = performance.now();
 
@@ -61,7 +65,11 @@ function Scene({ onReady, introStart = null, autoRotate = true }) {
       mouse.y += (mouse.ty - mouse.y) * 0.05;
       const start = introRef.current;
       const intro = start == null ? 0 : ease(clamp((t - start) / 1500));
-      scene.render((t - t0) / 1000, window.scrollY, mouse, getAnchors(), intro, workPreview.index, getContactY());
+      if (!firstFrame) firstFrame = t;
+      // 장면이 늦게 준비되면 준비된 시점부터 나타나게 해 갑자기 튀어나오지 않게 한다
+      const cs = cloverRef.current;
+      const appear = cs === undefined ? 1 : cs === null ? 0 : ease(clamp((t - Math.max(cs, firstFrame)) / 900));
+      scene.render((t - t0) / 1000, window.scrollY, mouse, getAnchors(), intro, workPreview.index, getContactY(), appear);
       if (!ready) {
         ready = true;
         onReadyRef.current?.();
@@ -94,6 +102,15 @@ function Scene({ onReady, introStart = null, autoRotate = true }) {
         return;
       }
       s.resize();
+      try {
+        await s.warmup();
+      } catch {
+        // 미리 컴파일 실패 시 첫 프레임에서 컴파일
+      }
+      if (disposed) {
+        s.dispose();
+        return;
+      }
       scene = s;
     })();
 

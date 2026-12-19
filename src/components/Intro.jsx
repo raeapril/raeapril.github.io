@@ -5,13 +5,18 @@ const EXPO = "cubic-bezier(0.76,0,0.24,1)";
 /**
  * 첫 진입 로더. 000 → 100 으로 카운트한 뒤 숫자가 위로 빠지며 사라지고,
  * 그 순간 onDone() 으로 알려 3D 장면·헤더가 등장하게 한다. 로딩 중에는 스크롤을 잠근다.
+ * 카운트가 REVEAL_AT 에 닿으면 onReveal() 로 알려 클로버가 나타나게 한다.
  */
-function Intro({ onDone }) {
+const REVEAL_AT = 90;
+
+function Intro({ onDone, onReveal }) {
   const [count, setCount] = useState(0);
   const [phase, setPhase] = useState("count"); // count → exit → gone
   const onDoneRef = useRef(onDone);
+  const onRevealRef = useRef(onReveal);
   useEffect(() => {
     onDoneRef.current = onDone;
+    onRevealRef.current = onReveal;
   });
 
   useEffect(() => {
@@ -19,10 +24,15 @@ function Intro({ onDone }) {
     document.body.style.overflow = "hidden";
     const timers = [];
     let cur = 0;
+    let revealed = false;
     const step = () => {
       // 끝으로 갈수록 느려지는 카운트
       cur = Math.min(100, cur + Math.max(1, Math.ceil((100 - cur) / 9)));
       setCount(cur);
+      if (!revealed && cur >= REVEAL_AT) {
+        revealed = true;
+        onRevealRef.current?.();
+      }
       if (cur < 100) {
         timers.push(setTimeout(step, 70));
         return;
@@ -36,7 +46,7 @@ function Intro({ onDone }) {
       );
       timers.push(setTimeout(() => setPhase("gone"), 1500));
     };
-    timers.push(setTimeout(step, 300));
+    timers.push(setTimeout(step, 70));
     return () => {
       timers.forEach(clearTimeout);
       document.body.style.overflow = "";

@@ -17,6 +17,10 @@ function App() {
     prefersReducedMotion() ? performance.now() - 5000 : null
   );
   const revealed = introStart !== null;
+  // 클로버가 나타나기 시작한 시각 (인트로 카운트 90 시점)
+  const [cloverStart, setCloverStart] = useState(() =>
+    prefersReducedMotion() ? performance.now() - 5000 : null
+  );
   useLenis(!revealed, { scrollToHash: true });
 
   // WebGL 첫 프레임이 그려지면 HTML 대체 헤드라인을 페이드아웃
@@ -24,8 +28,13 @@ function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-night text-cream">
-      <Scene introStart={introStart} onReady={() => setSceneReady(true)} />
-      {!prefersReducedMotion() && <Intro onDone={() => setIntroStart(performance.now())} />}
+      <Scene introStart={introStart} cloverStart={cloverStart} onReady={() => setSceneReady(true)} />
+      {!prefersReducedMotion() && (
+        <Intro
+          onReveal={() => setCloverStart(performance.now())}
+          onDone={() => setIntroStart(performance.now())}
+        />
+      )}
       <Nav revealed={revealed} />
       <main className="relative z-[1]">
         <Hero sceneReady={sceneReady} revealed={revealed} />
