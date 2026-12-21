@@ -38,7 +38,7 @@ const PROJECTS = [
   {
     id: "rz",
     tint: "#e94d4e", // 상세 페이지 3D 클로버에 은은하게 입히는 대표 색
-    client: "LG화학",
+    client: "LG",
     name: "알지?",
     platform: "APP",
     contrib: 100,
@@ -55,7 +55,7 @@ const PROJECTS = [
     link: "https://play.google.com/store/apps/details?id=com.lgchem.rz",
     period: "2024.05 ~ 2024.10",
     role: "하이브리드앱 퍼블리싱",
-    overview: "LG화학 '알지(rz)' 앱 리뉴얼 프로젝트에서 모바일 웹 뷰를 구현했습니다.",
+    overview: "LG '알지(rz)' 앱 리뉴얼 프로젝트에서 모바일 웹 뷰를 구현했습니다.",
     features: ["HTML5", "CSS3", "JavaScript", "앱접근성", "하이브리드앱"],
     process: [
       { t: "모바일 웹 뷰 구현", d: "HTML5, CSS3, JavaScript를 활용한 모바일 최적화 웹 뷰(Web View) UI 구현" },
